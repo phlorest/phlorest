@@ -71,6 +71,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 phlorest = [
     "*.R",
+    "phlorest_template/**/*",
 ]
 
 [project.scripts]
