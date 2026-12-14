@@ -1,7 +1,6 @@
 """
 Functionality implementing checking of phlorest datasets.
 """
-import typing
 import logging
 import dataclasses
 
@@ -15,7 +14,7 @@ from phlorest import Dataset, Metadata
 METAKEYS = [f.name for f in dataclasses.fields(Metadata) if f.metadata.get('required')]
 
 
-def run_checks(d: typing.Union[CLDFDataset, Dataset], log: logging.Logger) -> bool:
+def run_checks(d: CLDFDataset | Dataset, log: logging.Logger) -> bool:
     """
     Run a couple of Phlorest-specific checks on a dataset.
 

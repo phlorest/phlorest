@@ -7,7 +7,6 @@ import pathlib
 import zipfile
 import functools
 import dataclasses
-from typing import Optional, Union
 
 import newick
 from commonnexus import Nexus
@@ -17,11 +16,10 @@ from .metadata import RESCALE_TO_YEARS, YearMultiplesType
 
 __all__ = ['NexusFile', 'Tree', 'rescale_to_years', 'norm_taxon_name']
 
-PathType = Union[str, pathlib.Path]
-TreeType = Union['Tree', str, newick.Node]
+PathType = str | pathlib.Path
 
 
-def norm_taxon_name(s: Optional[str]) -> Optional[str]:
+def norm_taxon_name(s: str | None) -> str | None:
     """
     Normalize a taxon name to make it suitable as identifier.
     """
@@ -44,7 +42,7 @@ def rescale_to_years(nex: Nexus, orig_scaling: YearMultiplesType, **_) -> Nexus:
     :param log:
     :return: The mutated `Nexus` object.
     """
-    def _rescaler(factor: Union[int, float], n: newick.Node):
+    def _rescaler(factor: int | float, n: newick.Node):
         n._length_formatter = lambda lg: f'{lg:.0f}' if lg else None  # pylint: disable=W0212
         if n._length:  # pylint: disable=W0212
             n.length = n.length * factor
@@ -67,11 +65,14 @@ def rescale_to_years(nex: Nexus, orig_scaling: YearMultiplesType, **_) -> Nexus:
 class Tree:
     """Data of a tree relevant for serializing as TREE command in Nexus."""
     name: str
-    newick: Union[str, newick.Node]
-    rooted: Optional[bool] = None
+    newick: str | newick.Node
+    rooted: bool | None = None
 
     def __str__(self):
         return self.newick if isinstance(self.newick, str) else f'{self.newick.newick};'
+
+
+TreeType = Tree | str | newick.Node
 
 
 class NexusFile:
@@ -82,7 +83,7 @@ class NexusFile:
         self.scaling = None
         self.zipped = zipped
 
-    def _get_tree(self, tree, tid, rooted) -> tuple[newick.Node, str, Optional[bool]]:
+    def _get_tree(self, tree, tid, rooted) -> tuple[newick.Node, str, bool | None]:
         if isinstance(tree, Tree):
             tid = tid or tree.name
             rooted = rooted or tree.rooted
@@ -92,13 +93,13 @@ class NexusFile:
         assert isinstance(tree, newick.Node)
         return tree, tid, rooted
 
-    def append(self,  # pylint: disable=R0917,R0913
-               tree: Union[Tree, str, newick.Node],
+    def append(self,  # noqa: PLR0917,PLR0913
+               tree: Tree | str | newick.Node,
                tid: str,
-               lids: Union[list[str], set[str]],
+               lids: list[str] | set[str],
                scaling,
                log: logging.Logger,
-               rooted: Optional[bool] = None):
+               rooted: bool | None = None):
         """Add a tree."""
         tree, tid, rooted = self._get_tree(tree, tid, rooted)
         tree.visit(norm_taxon_name_visitor)
@@ -107,18 +108,18 @@ class NexusFile:
         if with_lids:
             lids = copy.copy(lids)
         for node in tree.walk():
-            if node.name == 'root':
-                continue
-            if node.is_leaf:
-                assert node.name
-            if node.name and with_lids:
-                try:
-                    lids.remove(node.name)
-                except (ValueError, KeyError):  # set.remove may raise KeyError!
-                    if node.is_leaf:
-                        log.error('%s references undefined leaf %s', tree.name, node.name)
-                    else:  # pragma: no cover
-                        log.warning('%s references undefined inner node %s', tree.name, node.name)
+            if node.name != 'root':
+                assert node.name or not node.is_leaf
+                if node.name and with_lids:
+                    try:
+                        lids.remove(node.name)
+                    except (ValueError, KeyError):  # set.remove may raise KeyError!
+                        if node.is_leaf:
+                            log.error(
+                                '%s references undefined leaf %s', tree.name, node.name)
+                        else:  # pragma: no cover
+                            log.warning(
+                                '%s references undefined inner node %s', tree.name, node.name)
 
         if with_lids and lids:
             log.warning('extra taxa specified in LanguageTable: %s', lids)

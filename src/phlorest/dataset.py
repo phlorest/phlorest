@@ -8,7 +8,7 @@ import shutil
 import random
 import argparse
 import subprocess
-from typing import Optional, Callable, Union
+from collections.abc import Callable
 
 import cldfbench
 from cldfbench.datadir import DataDir
@@ -32,8 +32,8 @@ class PhlorestDir(DataDir):
     """
     def read_nexus(
             self,
-            path: Optional[PathType] = None,
-            text: Optional[str] = None,
+            path: PathType | None = None,
+            text: str | None = None,
             encoding: str = 'utf-8-sig',
             normalise: bool = False,
             preprocessor: Callable[[str], str] = lambda s: s,
@@ -55,10 +55,10 @@ class PhlorestDir(DataDir):
         res = Nexus(preprocessor(text or self.read(path, encoding=encoding)))
         return nexus_norm(res) if normalise else res
 
-    def read_trees(  # pylint: disable=R0913,R0917
+    def read_trees(  # noqa: PLR0913,PLR0917
             self,
-            path: Optional[PathType] = None,
-            text: Optional[str] = None,
+            path: PathType | None = None,
+            text: str | None = None,
             detranslate: bool = False,
             burnin: int = 0,
             sample: int = 0,
@@ -108,10 +108,10 @@ class PhlorestDir(DataDir):
 
         return trees
 
-    def read_tree(  # pylint: disable=R0913,R0917
+    def read_tree(  # noqa: PLR0913,PLR0917
             self,
-            path: Optional[PathType] = None,
-            text: Optional[str] = None,
+            path: PathType | None = None,
+            text: str | None = None,
             detranslate: bool = False,
             burnin: int = 0,
             sample: int = 0,
@@ -155,7 +155,7 @@ class Dataset(cldfbench.Dataset):
     def cmd_download(self, args: argparse.Namespace):  # pragma: no cover
         """Overwrite the behaviour of cldfbench.Dataset.cmd_download."""
 
-    def _cmd_makecldf(self, args: argparse.Namespace) -> Optional[PathType]:
+    def _cmd_makecldf(self, args: argparse.Namespace) -> PathType | None:
         """
         Writes a summary tree to the dataset's directory after regular CLDF creation.
         """
@@ -254,7 +254,7 @@ class Dataset(cldfbench.Dataset):
         return self._read_from_etc('characters.csv')
 
     @staticmethod
-    def run_treeannotator(cmd: str, input_: Union[str, PathType]) -> Nexus:
+    def run_treeannotator(cmd: str, input_: PathType) -> Nexus:
         """Run a treeannotator command on the Nexus string or file specified as `input_`."""
         with TemporaryDirectory() as d:
             in_ = d / 'in.nex'

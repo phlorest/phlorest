@@ -29,9 +29,8 @@ def run(args):  # pragma: no cover  # pylint: disable=C0116
             args.log.info('adding %s', mapping)
             chars[mapping['Site']] = collections.OrderedDict(
                 [('Site', mapping['Site']), ('Label', mapping['Label'])])
-        else:
-            if 'Label' in mapping and 'Label' in chars[mapping['Site']]:
-                assert mapping['Label'] == chars[mapping['Site']]['Label']
+        elif 'Label' in mapping and 'Label' in chars[mapping['Site']]:
+            assert mapping['Label'] == chars[mapping['Site']]['Label']
 
         assert mapping['Word'] in conceptsets
         chars[mapping['Site']]['concepticonReference'] = conceptsets[mapping['Word']].id

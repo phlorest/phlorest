@@ -1,7 +1,6 @@
 """
 Functionality to extract information from BEAST files.
 """
-import typing
 import pathlib
 import collections
 from collections.abc import Generator
@@ -15,7 +14,7 @@ __all__ = ['BeastFile']
 
 class BeastFile:
     """XML file describing a BEAST analysis."""
-    def __init__(self, path: typing.Union[str, pathlib.Path], text: typing.Optional[str] = None):
+    def __init__(self, path: str | pathlib.Path, text: str | None = None):
         self.path = path
         self.text = text
         if self.text:

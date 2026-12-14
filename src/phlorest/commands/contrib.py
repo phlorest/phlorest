@@ -2,7 +2,6 @@
 Generates content for CONTRIBUTORS.md from raw/sources.bib
 """
 import argparse
-from typing import Optional
 
 from clldutils.clilib import Table, add_format
 from cldfbench.cli_util import add_dataset_spec
@@ -24,7 +23,7 @@ def person_to_str(p):  # inverse of pybtex's str()
     return ' '.join(part for part in (first, jr, von_last) if part)
 
 
-def run(args: argparse.Namespace, d: Optional[Dataset] = None):  # pylint: disable=C0116
+def run(args: argparse.Namespace, d: Dataset | None = None):  # pylint: disable=C0116
     if d is None:  # pragma: no cover
         d = get_dataset(args)
 

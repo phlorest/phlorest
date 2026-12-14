@@ -2,23 +2,41 @@ import shutil
 import logging
 import argparse
 
+import pytest
+from clldutils.clilib import ParserError
+
 from phlorest.commands import check, contrib
 from phlorest.__main__ import main
 from phlorest import Dataset
+from phlorest.cli_util import get_dataset
 
 
-def test_check(dataset, caplog):
-    check.run(argparse.Namespace(log=logging.getLogger(__name__), with_R=False), dataset)
+@pytest.fixture
+def make_args():
+    def args(**kw):
+        return argparse.Namespace(log=logging.getLogger(__name__), **kw)
+    return args
+
+
+def test_get_dataset(make_args):
+    try:
+        get_dataset(make_args(dataset='', entry_point=None))
+    except ParserError:
+        pass
+
+
+def test_check(dataset, make_args, caplog):
+    check.run(make_args(with_R=False), dataset)
     assert len(caplog.records) >= 4
 
 
-def test_contrib(dataset, capsys):
-    contrib.run(argparse.Namespace(log=logging.getLogger(__name__), format='pipe'), dataset)
+def test_contrib(dataset, make_args, capsys):
+    contrib.run(make_args(format='pipe'), dataset)
     out, _ = capsys.readouterr()
     assert 'GitHub user' in out
 
 
-def test_check_characters(tmp_repos):
+def test_check_characters(tmp_repos, make_args):
     tmp_repos.joinpath('etc', 'characters.csv').write_text('a,b\n,', encoding='utf8')
     shutil.rmtree(tmp_repos / 'cldf')
 
@@ -26,7 +44,7 @@ def test_check_characters(tmp_repos):
         dir = tmp_repos
         id = 'phy'
 
-    check.run(argparse.Namespace(log=logging.getLogger(__name__), with_R=False), DS())
+    check.run(make_args(with_R=False), DS())
 
 
 def test_main(dataset):

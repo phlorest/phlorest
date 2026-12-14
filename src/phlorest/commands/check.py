@@ -1,12 +1,11 @@
 """
 Checks datasets for compliance
 """
-import argparse
 import shutil
 import pathlib
 import zipfile
+import argparse
 import subprocess
-from typing import Optional
 
 from clldutils.path import TemporaryDirectory, ensure_cmd
 from termcolor import colored
@@ -29,7 +28,7 @@ def register(parser):  # pragma: no cover  # pylint: disable=C0116
         default=False)
 
 
-def run(args: argparse.Namespace, d: Optional[Dataset] = None):  # pylint: disable=C0116
+def run(args: argparse.Namespace, d: Dataset | None = None):  # pylint: disable=C0116
     if d is None:  # pragma: no cover
         d = get_dataset(args)
 

@@ -4,7 +4,7 @@ Phlorest-specific dataset metadata handling.
 import collections
 import urllib.parse
 import dataclasses
-from typing import Literal, Any, Optional, get_args
+from typing import Literal, Any, get_args
 
 import cldfbench
 
@@ -14,7 +14,7 @@ ScalingType = Literal[
     'none',  # no branch lengths, or all equal
     'change',  # parsimony steps
     'distance',  # distance-method units (NJ, UPGMA)
-    'substitutions',  # expected changes per character, incl. uncalibrated clocks with rate fixed at 1
+    'substitutions',  # changes per character, incl. uncalibrated clocks with rate fixed at 1
     'relative',  # proportional to time, but uncalibrated
     'years',  # years
     'centuries',  # centuries
@@ -42,17 +42,17 @@ RESCALE_TO_YEARS = {
 @dataclasses.dataclass
 class Metadata(cldfbench.Metadata):  # pylint: disable=R0902
     """Phlorest-specific metadata of a CLDF dataset."""
-    name: Optional[str] = dataclasses.field(default=None, metadata={"required": True})
-    author: Optional[str] = dataclasses.field(default=None, metadata={"required": True})
-    year: Optional[str] = None
+    name: str | None = dataclasses.field(default=None, metadata={"required": True})
+    author: str | None = dataclasses.field(default=None, metadata={"required": True})
+    year: str | None = None
     scaling: ScalingType = dataclasses.field(default='none', metadata={"required": True})
     analysis: AnalysesType = dataclasses.field(default='none', metadata={"required": True})
-    family: Optional[str] = dataclasses.field(default=None, metadata={"required": True})
-    cldf: Optional[str] = None
-    data: Optional[str] = None
-    artefacts: Optional[list] = None
+    family: str | None = dataclasses.field(default=None, metadata={"required": True})
+    cldf: str | None = None
+    data: str | None = None
+    artefacts: list | None = None
     missing: dict = dataclasses.field(default_factory=dict)
-    zenodo_concept_doi: Optional[str] = None
+    zenodo_concept_doi: str | None = None
 
     def __post_init__(self):
         # Call a parent __post_init__ should a future cldfbench add one.

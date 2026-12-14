@@ -21,7 +21,7 @@ from cldfbench.catalogs import BUILTIN_CATALOGS
 import phlorest
 
 
-def main(  # pylint: disable=R0911,R0912
+def main(  # noqa: PLR0911,PLR0912,C901
         args=None, catch_all=False, parsed_args=None, log=None):  # pragma: no cover
     """cli"""
     parser, subparsers = get_parser_and_subparsers(phlorest.__name__)

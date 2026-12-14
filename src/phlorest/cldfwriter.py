@@ -3,7 +3,7 @@ Enhanced cldfbench.CLDFWriter
 """
 import logging
 import pathlib
-from typing import Optional, Union, Any
+from typing import Any
 from collections.abc import Iterable, Container
 
 import cldfbench
@@ -91,7 +91,7 @@ class CLDFWriter(cldfbench.CLDFWriter):
             table: TableType,
             obj: dict[str, Any],
             log: logging.Logger,
-            exclude: Optional[Container[str]] = None,
+            exclude: Container[str] | None = None,
     ):
         """
         Wraps `pycldf.Dataset.add_columns`, adding some checking.
@@ -114,8 +114,8 @@ class CLDFWriter(cldfbench.CLDFWriter):
             self,
             table: str,
             d: dict[str, Any],
-            row: Optional[dict[str, Any]] = None,
-            rename: Optional[dict[str, str]] = None,
+            row: dict[str, Any] | None = None,
+            rename: dict[str, str] | None = None,
     ):
         """
         Merge data from `row` into `d` and add the resulting `dict` to table `table`.
@@ -128,7 +128,7 @@ class CLDFWriter(cldfbench.CLDFWriter):
             d[k] = v
         self.objects[table].append(d)
 
-    def add_tree(  # pylint: disable=R0913,R0917
+    def add_tree(  # noqa: PLR0913,PLR0917
             self,
             tree: TreeType,
             nex: NexusFile,
@@ -136,8 +136,8 @@ class CLDFWriter(cldfbench.CLDFWriter):
             metadata: Metadata,
             log: logging.Logger,
             type_: str,
-            source: Optional[str] = None,
-            rooted: Optional[bool] = None,
+            source: str | None = None,
+            rooted: bool | None = None,
     ):
         """Add a tree to a NexusFile and record it in MediaTable and TreeTable."""
         nex.append(tree, tid, self._lids, metadata.scaling, log, rooted=rooted)
@@ -164,7 +164,8 @@ class CLDFWriter(cldfbench.CLDFWriter):
             Tree_Is_Rooted=rooted,
             Tree_Type=type_,
             Description=metadata.analysis,
-            Tree_Branch_Length_Unit=None if nex.scaling in {'none', 'distance', 'relative'} else nex.scaling,
+            Tree_Branch_Length_Unit=None if nex.scaling in {'none', 'distance', 'relative'}
+            else nex.scaling,
             Source=[source] if isinstance(source, str) else source,
         ))
 
@@ -173,8 +174,8 @@ class CLDFWriter(cldfbench.CLDFWriter):
             tree: TreeType,
             metadata: Metadata,
             log: logging.Logger,
-            source: Optional[str] = None,
-            rooted: Optional[bool] = None,
+            source: str | None = None,
+            rooted: bool | None = None,
     ):
         """
         Add `tree` as summary tree to the dataset.
@@ -183,14 +184,14 @@ class CLDFWriter(cldfbench.CLDFWriter):
             tree, self.summary, 'summary', metadata, log, 'summary', source=source, rooted=rooted)
         log.info("added summary tree")
 
-    def add_posterior(  # pylint: disable=R0913,R0917
+    def add_posterior(  # noqa: PLR0913,PLR0917
             self,
             trees: list[TreeType],
             metadata: Metadata,
             log: logging.Logger,
-            source: Optional[str] = None,
+            source: str | None = None,
             verbose: bool = False,
-            rooted: Optional[bool] = None,
+            rooted: bool | None = None,
     ):
         """
         Add `trees` as posterior sample of trees to the dataset.
@@ -213,9 +214,9 @@ class CLDFWriter(cldfbench.CLDFWriter):
 
     def add_data(
             self,
-            input_: Union[BeastFile, pathlib.Path, str, Nexus],
+            input_: BeastFile | pathlib.Path | str | Nexus,
             characters: Iterable[dict[str, str]],
-            log,
+            log: logging.Logger,
             binarise: bool = False,
     ):
         """
